@@ -354,7 +354,7 @@
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "google.com"
     ]
   },
   "firestore": {
@@ -543,3 +543,4 @@
     "reasoning": "This Firestore structure prioritizes security, scalability, and debuggability, following the principles of Authorization Independence (DBAC), Clarity of Intent, and QAPs (Rules are Not Filters).\n\n**Authorization Independence:**\n*   **Denormalization:** Key authorization data (roles, college membership for hackathons) is denormalized into child collections, avoiding `get()` calls in security rules. For example, Hackathons contain the collegeId, allowing rules to enforce College Admin access without reading the College document.\n*   **Membership Maps:** The `Team.memberIds` array enables secure team-based access control.  \n\n**Structural Segregation:**\n*   Distinct collections are used for entities with different access control requirements. `/colleges` are globally accessible (read) but only manageable by Super Admins. `/users/{userId}` is private user data. `/colleges/{collegeId}/hackathons` are scoped to the college.\n\n**Access Modeling:**\n*   **Path-Based Ownership:** User profiles are stored under `/users/{userId}`, providing clear ownership and simplified security rules.\n*   **Collaborative Data (Teams):** Teams use the `memberIds` array for team membership, ensuring that only team members can access team-related data.\n*   **Global Roles (DBAC):** Super Admin status is indicated by the existence of a document in `/roles_super_admin/{userId}`, simplifying role-based authorization rules.\n\n**QAPs (Rules are Not Filters):**\n*   **Collection Group Queries:** Collection group indexes are enabled for `hackathons` and `chatMessages` to efficiently query across all colleges. The security rules ensure that these queries are secure, only returning hackathons/messages that the user is authorized to view.\n\n**Invariants:**\n*   Timestamps (`createdAt` in `connectionRequests`, `timestamp` in `chatMessages`) can be enforced via security rules.\n\n**Specific examples**\n*   A student cannot read other student profiles by querying the root `/users` collection because only a logged-in user can read their own `/users/{userId}` document.\n*   A college admin can only manage `/hackathons` and `/teams` that belong to their `/college/{collegeId}`."
   }
 }
+    
