@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "A vibrant, abstract image representing collaboration and technology.",
+      "imageUrl": "https://images.unsplash.com/photo-1742112125701-6b684d5bc98f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx0ZWNobm9sb2d5JTIwY29sbGFib3JhdGlvbnxlbnwwfHx8fDE3NjY0MTQ4MjR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "technology collaboration"
+    },
+    {
+      "id": "avatar-1",
+      "description": "Avatar for Sarah",
+      "imageUrl": "https://images.unsplash.com/photo-1484863137850-59afcfe05386?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwZXJzb24lMjBzbWlsaW5nfGVufDB8fHx8MTc2NjM4NTQ3M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person smiling"
+    },
+    {
+      "id": "avatar-2",
+      "description": "Avatar for Mike",
+      "imageUrl": "https://images.unsplash.com/photo-1714356590155-f896e15d21c9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxtYW4lMjBnbGFzc2VzfGVufDB8fHx8MTc2NjQwNzg1Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man glasses"
+    },
+    {
+      "id": "avatar-3",
+      "description": "Avatar for Emily",
+      "imageUrl": "https://images.unsplash.com/photo-1557053910-d9eadeed1c58?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx3b21hbiUyMHBvcnRyYWl0fGVufDB8fHx8MTc2NjQxMzczMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman portrait"
+    },
+    {
+      "id": "avatar-4",
+      "description": "Avatar for David",
+      "imageUrl": "https://images.unsplash.com/photo-1624377632657-3902bfd35958?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwZXJzb24lMjBjb2RlfGVufDB8fHx8MTc2NjQ3MzQ1MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person code"
+    },
+    {
+      "id": "avatar-5",
+      "description": "Avatar for Chloe",
+      "imageUrl": "https://images.unsplash.com/photo-1589387232049-8ac5a2706eb6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx3b21hbiUyMGhhcHB5fGVufDB8fHx8MTc2NjQxMTU1MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman happy"
+    },
+    {
+      "id": "avatar-6",
+      "description": "Avatar for Alex",
+      "imageUrl": "https://images.unsplash.com/photo-1693011142814-aa33d7d1535c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdHVkZW50JTIwY2FtcHVzfGVufDB8fHx8MTc2NjQ3MzQ1MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "student campus"
+    },
+    {
+      "id": "hackathon-1",
+      "description": "Banner for AI for Good Hackathon",
+      "imageUrl": "https://images.unsplash.com/photo-1750365920056-d4b4ca73fbaa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxBSSUyMGNpcmN1aXR8ZW58MHx8fHwxNzY2NDczNDUxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "AI circuit"
+    },
+    {
+      "id": "hackathon-2",
+      "description": "Banner for DeFi Disrupt",
+      "imageUrl": "https://images.unsplash.com/photo-1620778183701-52d9ffdea48e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjcnlwdG8lMjBibG9ja2NoYWlufGVufDB8fHx8MTc2NjQ3MzQ1MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "crypto blockchain"
+    },
+    {
+      "id": "hackathon-3",
+      "description": "Banner for GreenTech Challenge",
+      "imageUrl": "https://images.unsplash.com/photo-1700667010507-db08d584da48?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxuYXR1cmUlMjB0ZWNobm9sb2d5fGVufDB8fHx8MTc2NjM5MDIyN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "nature technology"
+    }
+  ]
 }
