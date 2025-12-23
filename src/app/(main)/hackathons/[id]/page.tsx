@@ -1,36 +1,28 @@
 import Image from "next/image";
-import { hackathons, users as allUsers } from "@/lib/data";
 import { notFound } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import ProfileCard from "@/components/ProfileCard";
 import { Calendar, Clock, Info, Users, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
+// Note: This page will be connected to Firestore later.
+// For now, we show a placeholder structure.
+
 export default function HackathonDetailsPage({ params }: { params: { id: string } }) {
-  const hackathon = hackathons.find((h) => h.id === params.id);
-
-  if (!hackathon) {
-    notFound();
-  }
-
-  const participants = allUsers
-    .filter((user) => hackathon.participants.includes(user.id))
-    .sort((a, b) => (b.isPremium ? 1 : 0) - (a.isPremium ? 1 : 0));
 
   return (
     <div className="bg-muted/30">
         <div className="relative h-64 w-full">
             <Image
-                src={hackathon.imageUrl}
-                alt={hackathon.name}
+                src={"https://picsum.photos/seed/tech-event/1200/400"}
+                alt={"Hackathon Banner"}
                 fill
                 className="object-cover"
                 data-ai-hint="technology event banner"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
             <div className="absolute bottom-0 left-0 p-8">
-                <h1 className="text-4xl font-bold text-white">{hackathon.name}</h1>
+                <h1 className="text-4xl font-bold text-white">Hackathon Details</h1>
             </div>
         </div>
 
@@ -50,11 +42,12 @@ export default function HackathonDetailsPage({ params }: { params: { id: string 
                         </div>
 
                         <TabsContent value="teammates">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                                {participants.map((user) => (
-                                    <ProfileCard key={user.id} user={user} />
-                                ))}
-                            </div>
+                           <Card>
+                                <CardContent className="pt-6 text-center">
+                                    <h3 className="text-lg font-semibold">Connect to see participants</h3>
+                                    <p className="text-muted-foreground">User profiles will be shown here soon.</p>
+                                </CardContent>
+                            </Card>
                         </TabsContent>
                         <TabsContent value="teams">
                             <Card>
@@ -70,19 +63,19 @@ export default function HackathonDetailsPage({ params }: { params: { id: string 
                     <Card>
                         <CardContent className="pt-6">
                              <h3 className="text-lg font-semibold flex items-center mb-4"><Info className="h-5 w-5 mr-2 text-primary" />About</h3>
-                             <p className="text-muted-foreground">{hackathon.description}</p>
+                             <p className="text-muted-foreground">Details about this hackathon will be loaded from the database.</p>
                              <div className="mt-4 space-y-2">
                                 <div className="flex items-center text-sm">
                                     <Calendar className="mr-2 h-4 w-4 text-muted-foreground" />
-                                    <span>{new Date(hackathon.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                                    <span>Date will be shown here.</span>
                                 </div>
                                 <div className="flex items-center text-sm">
                                     <Clock className="mr-2 h-4 w-4 text-muted-foreground" />
-                                    <span>{hackathon.duration}</span>
+                                    <span>Duration will be shown here.</span>
                                 </div>
                                 <div className="flex items-center text-sm">
                                     <Users className="mr-2 h-4 w-4 text-muted-foreground" />
-                                    <span>{hackathon.participants.length} participants</span>
+                                    <span>Participant count will be shown here.</span>
                                 </div>
                              </div>
                         </CardContent>

@@ -1,4 +1,3 @@
-// @ts-nocheck
 "use client";
 
 import { useState, useTransition } from 'react';
@@ -13,19 +12,21 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { getHighlightedSkills } from '@/app/actions';
-import { currentUser } from '@/lib/data';
 import { Loader2, Sparkles, Wand2 } from 'lucide-react';
 import { Badge } from '../ui/badge';
+import { useUser } from '@/firebase';
 
 export default function HighlightSkillsClient() {
   const [isPending, startTransition] = useTransition();
   const [highlightedSkills, setHighlightedSkills] = useState<string[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
+  const { user } = useUser();
 
   const handleAnalyzeSkills = () => {
+    if (!user) return;
     startTransition(async () => {
-      const result = await getHighlightedSkills(currentUser.id);
+      const result = await getHighlightedSkills(user.uid);
 
       if (result.error) {
         toast({
@@ -81,6 +82,7 @@ export default function HighlightSkillsClient() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
             <Button onClick={() => {
+                // In a real app, this would update the user's profile in Firestore
                 toast({ title: "Profile Updated!", description: "Your highlighted skills are now live."});
                 setIsDialogOpen(false)
             }}>

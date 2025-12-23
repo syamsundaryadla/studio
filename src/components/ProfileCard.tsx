@@ -3,8 +3,22 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/componen
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { User } from "@/lib/types";
 import { Star } from "lucide-react";
+
+type Skill = {
+    name: string;
+    highlighted?: boolean;
+};
+
+type User = {
+    id: string;
+    name: string;
+    college: string;
+    avatarUrl: string;
+    skills: Skill[];
+    experience: 'Beginner' | 'Intermediate' | 'Advanced';
+    isPremium: boolean;
+};
 
 type ProfileCardProps = {
   user: User;

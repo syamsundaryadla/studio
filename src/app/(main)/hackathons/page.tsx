@@ -1,7 +1,7 @@
 import { Input } from "@/components/ui/input";
-import { hackathons } from "@/lib/data";
-import HackathonCard from "@/components/HackathonCard";
 import { Search } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+
 
 export default function HackathonsPage() {
   return (
@@ -18,12 +18,12 @@ export default function HackathonsPage() {
           <Input placeholder="Search hackathons..." className="pl-10" />
         </div>
       </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {hackathons.map((hackathon) => (
-          <HackathonCard key={hackathon.id} hackathon={hackathon} />
-        ))}
-      </div>
+      <Card>
+        <CardContent className="pt-6 text-center">
+            <h3 className="text-lg font-semibold">Coming Soon</h3>
+            <p className="text-muted-foreground">Hackathons from your college will be listed here.</p>
+        </CardContent>
+      </Card>
     </div>
   );
 }

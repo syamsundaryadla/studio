@@ -1,10 +1,9 @@
-import { currentUser, users, messages, connections } from "@/lib/data";
+'use client';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Video, User, Send, Star, AlertTriangle } from "lucide-react";
+import { Video, User, Send, Star, AlertTriangle, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import {
   Tooltip,
@@ -14,22 +13,11 @@ import {
 } from "@/components/ui/tooltip"
 
 export default function MessagesPage() {
-  const acceptedConnections = connections.filter(
-    (c) => (c.userId1 === currentUser.id || c.userId2 === currentUser.id) && c.status === "accepted"
-  );
   
-  const conversationPartners = acceptedConnections.map(c => {
-    const otherUserId = c.userId1 === currentUser.id ? c.userId2 : c.userId1;
-    return users.find(u => u.id === otherUserId)!;
-  }).filter(Boolean);
-
-  const activePartner = conversationPartners[0];
-  const activeMessages = messages.filter(m => 
-    (m.senderId === currentUser.id && m.receiverId === activePartner.id) || 
-    (m.senderId === activePartner.id && m.receiverId === currentUser.id)
-  ).sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
-
-  const canScheduleMeeting = currentUser.meetingsThisMonth < 5;
+  // This component will be updated later with real data from Firestore.
+  const conversationPartners: any[] = [];
+  const activePartner = null;
+  const canScheduleMeeting = false;
 
   return (
     <div className="h-[calc(100vh-4rem)] flex">
@@ -39,18 +27,12 @@ export default function MessagesPage() {
           <h2 className="text-xl font-semibold">Messages</h2>
         </div>
         <ScrollArea className="flex-grow">
-          {conversationPartners.map(partner => (
-             <div key={partner.id} className="flex items-center gap-3 p-4 cursor-pointer hover:bg-muted bg-primary/10 border-r-4 border-primary">
-                <Avatar>
-                    <AvatarImage src={partner.avatarUrl} />
-                    <AvatarFallback>{partner.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <div className="flex-grow overflow-hidden">
-                    <p className="font-semibold truncate">{partner.name}</p>
-                    <p className="text-sm text-muted-foreground truncate">{activeMessages.slice(-1)[0]?.content}</p>
-                </div>
-            </div>
-          ))}
+          {conversationPartners.length === 0 && (
+              <div className="p-4 text-center text-sm text-muted-foreground">
+                  No conversations yet.
+              </div>
+          )}
+          {/* Conversation partner list will go here */}
         </ScrollArea>
       </div>
 
@@ -103,13 +85,7 @@ export default function MessagesPage() {
             {/* Messages area */}
             <ScrollArea className="flex-grow p-4 bg-muted/20">
               <div className="space-y-4">
-                {activeMessages.map(message => (
-                  <div key={message.id} className={`flex ${message.senderId === currentUser.id ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-xs lg:max-w-md p-3 rounded-lg ${message.senderId === currentUser.id ? 'bg-primary text-primary-foreground' : 'bg-card border'}`}>
-                      <p>{message.content}</p>
-                    </div>
-                  </div>
-                ))}
+                {/* Messages will go here */}
               </div>
             </ScrollArea>
             {/* Message input */}

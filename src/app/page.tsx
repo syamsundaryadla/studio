@@ -5,24 +5,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { placeholderImages } from "@/lib/placeholder-images.json";
 import Footer from "@/components/layout/Footer";
+import Header from "@/components/layout/Header";
 
 const heroImage = placeholderImages.find(p => p.id === "hero");
 
 export default function LandingPage() {
   return (
     <div className="flex flex-col min-h-screen">
-      <header className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-primary">TeamUp Hack</h1>
-        <nav className="flex items-center gap-4">
-          <Button variant="ghost" asChild>
-            <Link href="/dashboard">Log In</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/dashboard">Sign Up</Link>
-          </Button>
-        </nav>
-      </header>
-
+      <Header />
       <main className="flex-grow">
         {/* Hero Section */}
         <section className="relative py-20 md:py-32 bg-primary/10">

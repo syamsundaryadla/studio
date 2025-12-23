@@ -1,8 +1,7 @@
-// @ts-nocheck
 'use server';
 
 import { highlightRelevantSkills, HighlightRelevantSkillsOutput } from '@/ai/flows/highlight-relevant-skills';
-import { users, messages as mockMessages } from '@/lib/data';
+// import { users, messages as mockMessages } from '@/lib/data';
 
 /**
  * Analyzes a user's messages to suggest skills to highlight on their profile.
@@ -13,16 +12,13 @@ import { users, messages as mockMessages } from '@/lib/data';
  */
 export async function getHighlightedSkills(userId: string): Promise<HighlightRelevantSkillsOutput | { error: string }> {
   try {
-    const user = users.find(u => u.id === userId);
+    // This will be replaced with a Firestore query to get user and messages.
+    const user = { skills: [{name: 'React'}, {name: 'Node.js'}]}; // Placeholder
+    const userMessages: string[] = []; // Placeholder
+
     if (!user) {
       throw new Error('User not found');
     }
-
-    // In a real app, you would fetch the user's actual messages from a database.
-    // Here, we use mock messages where the current user is the sender.
-    const userMessages = mockMessages
-      .filter(m => m.senderId === userId)
-      .map(m => m.content);
 
     if (userMessages.length === 0) {
       // Return an empty array if the user has no messages to analyze.

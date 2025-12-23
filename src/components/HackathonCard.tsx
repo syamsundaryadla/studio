@@ -2,8 +2,17 @@ import Link from "next/link";
 import Image from "next/image";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import type { Hackathon } from "@/lib/types";
 import { Calendar, Clock, Users } from "lucide-react";
+
+type Hackathon = {
+    id: string;
+    name:string;
+    date: string;
+    duration: string;
+    description: string;
+    imageUrl: string;
+    participants: string[]; // array of user ids
+  };
 
 type HackathonCardProps = {
   hackathon: Hackathon;

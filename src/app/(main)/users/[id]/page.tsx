@@ -1,25 +1,36 @@
+'use client';
 import { notFound } from "next/navigation";
-import Image from "next/image";
-import { currentUser, users, connections } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Briefcase, Calendar, Check, Github, Link as LinkIcon, Mail, MessageSquare, Star, UserPlus, Video } from "lucide-react";
 
+// This page will be connected to Firestore later.
+
 export default function UserProfilePage({ params }: { params: { id: string } }) {
-  const user = users.find((u) => u.id === params.id);
+    // const user = users.find((u) => u.id === params.id);
+    // Placeholder - in the future we will fetch a real user
+    const user = {
+        id: params.id,
+        name: "Demo User",
+        email: "demo@example.com",
+        college: "University of Code",
+        year: "Senior",
+        avatarUrl: `https://picsum.photos/seed/${params.id}/400/400`,
+        skills: [{name: 'React'}, {name: 'Node.js'}],
+        experience: 'Intermediate',
+        availability: 'Weekends',
+        isPremium: Math.random() > 0.5,
+    };
+
 
   if (!user) {
     notFound();
   }
 
-  const connection = connections.find(c => 
-    (c.userId1 === currentUser.id && c.userId2 === user.id) || 
-    (c.userId2 === currentUser.id && c.userId1 === user.id)
-  );
-
-  const connectionStatus = connection ? connection.status : 'none';
+  // Placeholder logic
+  const connectionStatus = 'none';
 
   const ActionButton = () => {
     switch(connectionStatus) {
@@ -90,7 +101,7 @@ export default function UserProfilePage({ params }: { params: { id: string } }) 
               <div>
                 <p className="font-semibold mb-2">Skills:</p>
                 <div className="flex flex-wrap gap-2">
-                  {user.skills.map(skill => (
+                  {user.skills.map((skill: any) => (
                     <Badge key={skill.name} variant={skill.highlighted ? 'default' : 'outline'}>
                         {skill.highlighted && <Star className="mr-1 h-3 w-3 fill-current"/>}
                         {skill.name}
