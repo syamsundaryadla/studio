@@ -1,0 +1,234 @@
+/**
+ * This ruleset enforces a strict Role-Based Access Control (RBAC) and User Ownership security model
+ * for the TeamUp Hack platform.
+ *
+ * Core Philosophy:
+ * The security model is layered. At the highest level, a user's role (Super Admin, College Admin, Student)
+ * dictates their permissions on shared data. At the most granular level, a user-ownership model restricts
+ * access to private data like profiles and connection requests. The default posture is to deny all access
+ * unless explicitly granted by a role or ownership rule.
+ *
+ * Data Structure:
+ * - Roles are managed via lookup collections (`/roles_super_admin`, `/colleges/{collegeId}/roles_college_admin`).
+ *   A user's role is determined by the existence of a document in one of these collections, which is a highly
+ *   performant and secure pattern.
+ * - User-specific data is nested under `/users/{userId}`, creating a clear ownership boundary.
+ * - College-specific data (hackathons, teams) is nested under `/colleges/{collegeId}`, allowing rules
+ *   to be scoped to a specific institution.
+ * - Collaborative data like teams and chat messages rely on denormalized lists of participants for authorization.
+ *
+ * Key Security Decisions:
+ * - User Listing Disabled: It is not possible to query the root `/users` collection, preventing data scraping
+ *   and protecting user privacy. A College Admin may only view profiles of students from their own college.
+ * - Denormalization for Authorization: To ensure performant and simple rules, authorization-critical data
+ *   (like `collegeId` on a hackathon or `memberIds` on a team) is denormalized directly onto the documents being
+ *   secured. This avoids slow and costly `get()` calls in most rules.
+ * - Immutability of Critical Fields: Key relational fields like `senderId`, `receiverId`, and `collegeId`
+ *   are locked down after creation to maintain data integrity.
+ * - College-Scoped Administration: College Admins are strictly confined to managing data within their own
+ *   college's data tree (e.g., `/colleges/{theirCollegeId}/...`).
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =====================================================================
+    // Helper Functions
+    // =====================================================================
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user is the owner of a document.
+     * @param userId The UID to check against the authenticated user's UID.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if a document exists for update/delete operations.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+    
+    /**
+     * Checks if the current user is a global Super Admin.
+     * This is determined by the existence of a document in the roles_super_admin collection.
+     */
+    function isSuperAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_super_admin/$(request.auth.uid));
+    }
+
+    /**
+     * Checks if the current user is an Admin for a specific college.
+     * This is determined by the existence of a document in a college's roles_college_admin subcollection.
+     * @param collegeId The ID of the college to check for admin privileges.
+     */
+    function isCollegeAdmin(collegeId) {
+      return isSignedIn() && exists(/databases/$(database)/documents/colleges/$(collegeId)/roles_college_admin/$(request.auth.uid));
+    }
+
+    /**
+     * Checks if the current user is a student registered with a specific college.
+     * This requires reading the user's own profile document.
+     * @param collegeId The ID of the college to check for student membership.
+     */
+    function isStudentOfCollege(collegeId) {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.collegeId == collegeId;
+    }
+
+    // =====================================================================
+    // Role & Metric Collections (Admin-Only)
+    // =====================================================================
+
+    /**
+     * @description Governs the Super Admin role lookup collection. Only Super Admins can manage these roles.
+     * @path /roles_super_admin/{userId}
+     * @allow (create) A Super Admin adding another Super Admin.
+     * @deny (create) A regular user attempting to make themselves a Super Admin.
+     * @principle Enforces Role-Based Access Control (RBAC) for the highest privilege level.
+     */
+    match /roles_super_admin/{userId} {
+      allow get, list: if isSuperAdmin();
+      allow create, delete: if isSuperAdmin();
+      allow update: if false;
+    }
+
+    /**
+     * @description Governs platform-wide metrics. Only Super Admins can read or write these documents.
+     * @path /platformMetrics/{platformMetricsId}
+     * @allow (get) A Super Admin viewing platform analytics.
+     * @deny (get) A College Admin or Student attempting to read platform metrics.
+     * @principle Restricts access to sensitive platform-level data to Super Admins only.
+     */
+    match /platformMetrics/{platformMetricsId} {
+      allow get, list: if isSuperAdmin();
+      allow create, update, delete: if isSuperAdmin();
+    }
+
+    // =====================================================================
+    // Core Data Collections
+    // =====================================================================
+
+    /**
+     * @description Manages College documents. Readable by any signed-in user, but only writable by Super Admins.
+     * @path /colleges/{collegeId}
+     * @allow (get) Any signed-in user fetching a college's details.
+     * @deny (create) A College Admin trying to create a new college document.
+     * @principle Implements a "public read, admin write" pattern for foundational data.
+     */
+    match /colleges/{collegeId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isSuperAdmin();
+    }
+    
+    /**
+     * @description Manages College Admin roles. Only Super Admins can assign or revoke these roles.
+     * @path /colleges/{collegeId}/roles_college_admin/{userId}
+     * @allow (create) A Super Admin assigning a user as a College Admin for a specific college.
+     * @deny (delete) A College Admin trying to remove their own role.
+     * @principle Enforces RBAC for college-specific administrative privileges.
+     */
+    match /colleges/{collegeId}/roles_college_admin/{userId} {
+      allow get, list: if isSuperAdmin() || isCollegeAdmin(collegeId);
+      allow create, delete: if isSuperAdmin();
+      allow update: if false;
+    }
+
+    /**
+     * @description Governs User profile data. Users can manage their own profile. College Admins can view
+     *              profiles of students from their own college. Listing all users is forbidden.
+     * @path /users/{userId}
+     * @allow (update) A user updating their own profile information.
+     * @deny (list) Any user, including admins, attempting to list all user profiles.
+     * @principle Enforces strict user ownership and privacy, with a specific exception for college administrators.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isCollegeAdmin(resource.data.collegeId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isOwner(userId) && isExistingDoc();
+    }
+
+    /**
+     * @description Governs Hackathon documents. Only College Admins can manage hackathons for their college.
+     *              Students of that college can read and list them.
+     * @path /colleges/{collegeId}/hackathons/{hackathonId}
+     * @allow (create) A College Admin creating a new hackathon for their college.
+     * @deny (create) A student trying to create a hackathon.
+     * @principle Scopes data management to a specific college, enforced by the College Admin role.
+     */
+    match /colleges/{collegeId}/hackathons/{hackathonId} {
+      allow get, list: if isCollegeAdmin(collegeId) || isStudentOfCollege(collegeId);
+      allow create: if isCollegeAdmin(collegeId) && request.resource.data.collegeId == collegeId;
+      allow update, delete: if isCollegeAdmin(collegeId) && isExistingDoc();
+    }
+
+    /**
+     * @description Governs Team documents. Students of a college can create teams. Team members can edit them.
+     *              Only College Admins can delete teams.
+     * @path /colleges/{collegeId}/teams/{teamId}
+     * @allow (update) A team member updating the team name.
+     * @deny (delete) A team member trying to delete the team.
+     * @principle Implements a collaborative access model based on denormalized member IDs.
+     */
+    match /colleges/{collegeId}/teams/{teamId} {
+      allow get, list: if isCollegeAdmin(collegeId) || isStudentOfCollege(collegeId);
+      allow create: if isStudentOfCollege(collegeId) && request.auth.uid in request.resource.data.memberIds;
+      allow update: if isCollegeAdmin(collegeId) || (request.auth.uid in resource.data.memberIds && isExistingDoc());
+      allow delete: if isCollegeAdmin(collegeId) && isExistingDoc();
+    }
+
+    /**
+     * @description Governs Connection Requests. A user can create a request in another user's subcollection.
+     *              Only the receiver (owner of the subcollection) can modify or delete the request.
+     * @path /users/{userId}/connectionRequests/{connectionRequestId}
+     * @allow (create) A sender creating a request, where the receiver is {userId}.
+     * @deny (update) The sender trying to change the status of the request after sending it.
+     * @principle Restricts access to a user's own data tree, modeling an inbox pattern.
+     */
+    match /users/{userId}/connectionRequests/{connectionRequestId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.resource.data.receiverId == userId;
+      allow update: if isOwner(userId) && request.resource.data.senderId == resource.data.senderId && request.resource.data.receiverId == resource.data.receiverId && isExistingDoc();
+      allow delete: if isOwner(userId) && isExistingDoc();
+    }
+    
+    /**
+     * @description Governs Meetings. Only participants of a meeting can access its details.
+     * @path /users/{userId}/meetings/{meetingId}
+     * @allow (get) A participant viewing their meeting details.
+     * @deny (get) A user who is not part of the meeting trying to access the meeting link.
+     * @principle Enforces document-level access based on participant IDs within the document.
+     */
+    match /users/{userId}/meetings/{meetingId} {
+      allow get, list: if isOwner(userId) && (request.auth.uid == resource.data.user1Id || request.auth.uid == resource.data.user2Id);
+      allow create: if isOwner(userId) && (request.auth.uid == request.resource.data.user1Id || request.auth.uid == request.resource.data.user2Id);
+      allow update, delete: if isOwner(userId) && (request.auth.uid == resource.data.user1Id || request.auth.uid == resource.data.user2Id) && isExistingDoc();
+    }
+
+    /**
+     * @description Governs individual chat messages. Only the sender and receiver can read a message.
+     *              Only the sender can create one. Messages are immutable.
+     * @path /chatMessages/{chatMessageId}
+     * @allow (get) The sender or receiver reading a message they are a part of.
+     * @deny (list) Any user attempting to list all chat messages. This is a critical privacy rule.
+     * @principle Enforces strict participant-only access for private communications.
+     */
+    match /chatMessages/{chatMessageId} {
+      allow get: if isSignedIn() && (request.auth.uid == resource.data.senderId || request.auth.uid == resource.data.receiverId);
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

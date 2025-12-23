@@ -1,0 +1,545 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the TeamUp Hack platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "User's full name."
+        },
+        "collegeId": {
+          "type": "string",
+          "description": "Reference to College. (Relationship: College 1:N User)"
+        },
+        "year": {
+          "type": "string",
+          "description": "User's college year (e.g., Freshman, Sophomore)."
+        },
+        "skills": {
+          "type": "array",
+          "description": "List of skills the user possesses.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "experienceLevel": {
+          "type": "string",
+          "description": "User's experience level (Beginner, Intermediate, Advanced)."
+        },
+        "availability": {
+          "type": "array",
+          "description": "List of available time slots for meetings.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "githubLink": {
+          "type": "string",
+          "description": "Link to the user's GitHub profile.",
+          "format": "uri"
+        },
+        "portfolioLink": {
+          "type": "string",
+          "description": "Link to the user's portfolio.",
+          "format": "uri"
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user (Super Admin, College Admin, Student)."
+        },
+        "isEmailVerified": {
+          "type": "boolean",
+          "description": "Indicates whether the user's email is verified."
+        },
+        "premiumTier": {
+          "type": "string",
+          "description": "The user's premium subscription tier, if any."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "name",
+        "collegeId",
+        "year",
+        "skills",
+        "experienceLevel",
+        "availability",
+        "role",
+        "isEmailVerified"
+      ]
+    },
+    "College": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "College",
+      "type": "object",
+      "description": "Represents a college or university.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the College entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the college."
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the college."
+        },
+        "domain": {
+          "type": "string",
+          "description": "The college's primary web domain."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the college is currently active."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "location",
+        "isActive",
+        "domain"
+      ]
+    },
+    "Hackathon": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Hackathon",
+      "type": "object",
+      "description": "Represents a hackathon event.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Hackathon entity."
+        },
+        "collegeId": {
+          "type": "string",
+          "description": "Reference to College. (Relationship: College 1:N Hackathon)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the hackathon."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Start date of the hackathon.",
+          "format": "date-time"
+        },
+        "duration": {
+          "type": "number",
+          "description": "Duration of the hackathon in hours."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the hackathon event."
+        }
+      },
+      "required": [
+        "id",
+        "collegeId",
+        "name",
+        "startDate",
+        "duration"
+      ]
+    },
+    "Team": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Team",
+      "type": "object",
+      "description": "Represents a team participating in a hackathon.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Team entity."
+        },
+        "hackathonId": {
+          "type": "string",
+          "description": "Reference to Hackathon. (Relationship: Hackathon 1:N Team)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the team."
+        },
+        "memberIds": {
+          "type": "array",
+          "description": "References to Users. (Relationship: User N:N Team)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "hackathonId",
+        "name",
+        "memberIds"
+      ]
+    },
+    "ConnectionRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ConnectionRequest",
+      "type": "object",
+      "description": "Represents a connection request between two users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ConnectionRequest entity."
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Reference to User (sender). (Relationship: User 1:N ConnectionRequest)"
+        },
+        "receiverId": {
+          "type": "string",
+          "description": "Reference to User (receiver). (Relationship: User 1:N ConnectionRequest)"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the connection request (e.g., Pending, Accepted, Rejected)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The time at which the connection request was sent.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "senderId",
+        "receiverId",
+        "status",
+        "createdAt"
+      ]
+    },
+    "Meeting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Meeting",
+      "type": "object",
+      "description": "Represents a scheduled meeting between two users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Meeting entity."
+        },
+        "user1Id": {
+          "type": "string",
+          "description": "Reference to User 1. (Relationship: User 1:N Meeting)"
+        },
+        "user2Id": {
+          "type": "string",
+          "description": "Reference to User 2. (Relationship: User 1:N Meeting)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Start time of the meeting.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "End time of the meeting.",
+          "format": "date-time"
+        },
+        "meetingLink": {
+          "type": "string",
+          "description": "Link to the external meeting (e.g., Google Meet, Zoom).",
+          "format": "uri"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the meeting (Scheduled, Completed, Cancelled)."
+        }
+      },
+      "required": [
+        "id",
+        "user1Id",
+        "user2Id",
+        "startTime",
+        "endTime",
+        "meetingLink",
+        "status"
+      ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents a message exchanged between two users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ChatMessage entity."
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Reference to User (sender). (Relationship: User 1:N ChatMessage)"
+        },
+        "receiverId": {
+          "type": "string",
+          "description": "Reference to User (receiver). (Relationship: User 1:N ChatMessage)"
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The time the message was sent.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "senderId",
+        "receiverId",
+        "message",
+        "timestamp"
+      ]
+    },
+    "PlatformMetrics": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PlatformMetrics",
+      "type": "object",
+      "description": "Represents platform-level metrics.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PlatformMetrics entity."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date for which the metrics are recorded.",
+          "format": "date-time"
+        },
+        "numberOfColleges": {
+          "type": "number",
+          "description": "Number of colleges on the platform."
+        },
+        "numberOfStudents": {
+          "type": "number",
+          "description": "Number of students on the platform."
+        },
+        "numberOfTeamsFormed": {
+          "type": "number",
+          "description": "Number of teams formed on the platform."
+        },
+        "numberOfMeetingsScheduled": {
+          "type": "number",
+          "description": "Number of meetings scheduled on the platform."
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "numberOfColleges",
+        "numberOfStudents",
+        "numberOfTeamsFormed",
+        "numberOfMeetingsScheduled"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/roles_super_admin/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Indicates Super Admin role. Existence of document grants Super Admin privileges.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the super admin user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}",
+        "definition": {
+          "entityName": "College",
+          "schema": {
+            "$ref": "#/backend/entities/College"
+          },
+          "description": "Stores college information. Accessible to all authenticated users for reading college details.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "Unique identifier for the college."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile data. Only the authenticated user can read/write their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}/hackathons/{hackathonId}",
+        "definition": {
+          "entityName": "Hackathon",
+          "schema": {
+            "$ref": "#/backend/entities/Hackathon"
+          },
+          "description": "Stores hackathon information for a specific college. Includes denormalized 'collegeId' for authorization independence.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "Unique identifier for the college."
+            },
+            {
+              "name": "hackathonId",
+              "description": "Unique identifier for the hackathon."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}/teams/{teamId}",
+        "definition": {
+          "entityName": "Team",
+          "schema": {
+            "$ref": "#/backend/entities/Team"
+          },
+          "description": "Stores team information for a hackathon. Includes denormalized 'hackathonId' and 'memberIds' for authorization independence.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "Unique identifier for the college."
+            },
+            {
+              "name": "teamId",
+              "description": "Unique identifier for the team."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/connectionRequests/{connectionRequestId}",
+        "definition": {
+          "entityName": "ConnectionRequest",
+          "schema": {
+            "$ref": "#/backend/entities/ConnectionRequest"
+          },
+          "description": "Stores connection requests sent or received by a user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            },
+            {
+              "name": "connectionRequestId",
+              "description": "Unique identifier for the connection request."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/meetings/{meetingId}",
+        "definition": {
+          "entityName": "Meeting",
+          "schema": {
+            "$ref": "#/backend/entities/Meeting"
+          },
+          "description": "Stores meeting information for a user. The 'userId' parameter represents the organizer of the meeting.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            },
+            {
+              "name": "meetingId",
+              "description": "Unique identifier for the meeting."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/chatMessages/{chatMessageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Stores chat messages between users.  This is a top-level collection to allow querying across users. Security rules must ensure that only authorized users can read specific messages.",
+          "params": [
+            {
+              "name": "chatMessageId",
+              "description": "Unique identifier for the chat message."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/platformMetrics/{platformMetricsId}",
+        "definition": {
+          "entityName": "PlatformMetrics",
+          "schema": {
+            "$ref": "#/backend/entities/PlatformMetrics"
+          },
+          "description": "Stores platform-level metrics. Only accessible to Super Admins.",
+          "params": [
+            {
+              "name": "platformMetricsId",
+              "description": "Unique identifier for the platform metrics document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}/roles_college_admin/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Indicates the College Admin role for a specific college.  Existence of the document grants College Admin privileges. The collegeId parameter is added to the path.",
+          "params": [
+            {
+              "name": "collegeId",
+              "description": "Unique identifier for the college."
+            },
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the college admin user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure prioritizes security, scalability, and debuggability, following the principles of Authorization Independence (DBAC), Clarity of Intent, and QAPs (Rules are Not Filters).\n\n**Authorization Independence:**\n*   **Denormalization:** Key authorization data (roles, college membership for hackathons) is denormalized into child collections, avoiding `get()` calls in security rules. For example, Hackathons contain the collegeId, allowing rules to enforce College Admin access without reading the College document.\n*   **Membership Maps:** The `Team.memberIds` array enables secure team-based access control.  \n\n**Structural Segregation:**\n*   Distinct collections are used for entities with different access control requirements. `/colleges` are globally accessible (read) but only manageable by Super Admins. `/users/{userId}` is private user data. `/colleges/{collegeId}/hackathons` are scoped to the college.\n\n**Access Modeling:**\n*   **Path-Based Ownership:** User profiles are stored under `/users/{userId}`, providing clear ownership and simplified security rules.\n*   **Collaborative Data (Teams):** Teams use the `memberIds` array for team membership, ensuring that only team members can access team-related data.\n*   **Global Roles (DBAC):** Super Admin status is indicated by the existence of a document in `/roles_super_admin/{userId}`, simplifying role-based authorization rules.\n\n**QAPs (Rules are Not Filters):**\n*   **Collection Group Queries:** Collection group indexes are enabled for `hackathons` and `chatMessages` to efficiently query across all colleges. The security rules ensure that these queries are secure, only returning hackathons/messages that the user is authorized to view.\n\n**Invariants:**\n*   Timestamps (`createdAt` in `connectionRequests`, `timestamp` in `chatMessages`) can be enforced via security rules.\n\n**Specific examples**\n*   A student cannot read other student profiles by querying the root `/users` collection because only a logged-in user can read their own `/users/{userId}` document.\n*   A college admin can only manage `/hackathons` and `/teams` that belong to their `/college/{collegeId}`."
+  }
+}
